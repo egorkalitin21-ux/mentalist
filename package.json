@@ -1,0 +1,33 @@
+{
+  "name": "mindforge-pro",
+  "version": "2.0.0",
+  "description": "MINDFORGE PRO Mentalism & Profiling Trainer",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win portable"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.mindforge.pro",
+    "productName": "MINDFORGE PRO",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "www/**/*"
+    ],
+    "win": {
+      "target": "portable"
+    }
+  }
+}

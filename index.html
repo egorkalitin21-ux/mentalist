@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MINDFORGE PRO — Тренажёр менталиста</title>
+<style>
+  :root {
+    --bg: #07070c;
+    --surface: #12111d;
+    --surface-hover: #1a182b;
+    --border: #2a2545;
+    --primary: #8b5cf6;
+    --primary-glow: rgba(139, 92, 246, 0.35);
+    --primary-dark: #6d28d9;
+    --accent: #c084fc;
+    --text: #f3f0ff;
+    --text-muted: #9b95b8;
+    --success: #10b981;
+    --danger: #ef4444;
+    --radius-lg: 26px;
+    --radius-md: 18px;
+    --radius-sm: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; }
+  
+  /* Header */
+  header {
+    background: rgba(18, 17, 29, 0.85);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; letter-spacing: 0.5px; }
+  .logo-badge {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    width: 36px; height: 36px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 18px var(--primary-glow);
+  }
+  .xp-pill {
+    background: #1a172e;
+    border: 1px solid var(--primary);
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 0 15px rgba(139, 92, 246, 0.2);
+  }
+
+  /* Navigation Tabs */
+  .nav-tabs {
+    display: flex;
+    gap: 10px;
+    padding: 16px 20px 6px;
+    max-width: 1100px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .tab-btn {
+    flex: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 14px;
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 6px 20px var(--primary-glow);
+  }
+
+  main { max-width: 1100px; width: 100%; margin: 0 auto; padding: 18px 20px 60px; flex: 1; }
+
+  /* Grid of 10 Modules */
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 16px;
+  }
+  .module-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .module-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--primary);
+    box-shadow: 0 10px 28px rgba(139, 92, 246, 0.18);
+  }
+  .mod-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .mod-icon {
+    width: 44px; height: 44px; border-radius: 14px;
+    background: rgba(139, 92, 246, 0.15);
+    color: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.35rem; font-weight: 800; flex-shrink: 0;
+  }
+  .mod-title { font-size: 1.08rem; font-weight: 700; line-height: 1.3; }
+  .mod-desc { font-size: 0.88rem; color: var(--text-muted); line-height: 1.4; }
+  .progress-wrap { width: 100%; }
+  .progress-info { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+  .progress-bar { height: 8px; background: #1e1b33; border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 999px; transition: width 0.3s ease; }
+
+  /* Trainer Arena */
+  .trainer-view {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 26px;
+    max-width: 720px;
+    margin: 0 auto;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.45);
+  }
+  .trainer-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 12px; }
+  .back-btn {
+    background: #1c192e; border: 1px solid var(--border); color: var(--text);
+    padding: 10px 16px; border-radius: var(--radius-sm); cursor: pointer; font-weight: 600;
+  }
+  .back-btn:hover { border-color: var(--primary); }
+  .q-counter { font-weight: 700; color: var(--accent); background: rgba(139,92,246,0.14); padding: 8px 14px; border-radius: 999px; font-size: 0.9rem; }
+  
+  .stimulus-box {
+    background: #0c0b14;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    margin: 16px 0;
+    font-size: 1.15rem;
+    line-height: 1.55;
+    text-align: center;
+    min-height: 90px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .flash-big { font-size: 2rem; font-weight: 800; letter-spacing: 3px; color: var(--accent); }
+  .question-text { font-size: 1.1rem; font-weight: 600; margin-bottom: 18px; line-height: 1.45; }
+
+  .options-list { display: flex; flex-direction: column; gap: 12px; }
+  .opt-btn {
+    background: #171526;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 16px 18px;
+    border-radius: var(--radius-md);
+    text-align: left;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    line-height: 1.4;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: #201c36; }
+  .opt-btn.correct { background: rgba(16, 185, 129, 0.18); border-color: var(--success); color: #a7f3d0; }
+  .opt-btn.wrong { background: rgba(239, 68, 68, 0.18); border-color: var(--danger); color: #fecaca; }
+
+  .input-group { display: flex; gap: 10px; margin-top: 10px; }
+  .ans-input {
+    flex: 1; background: #0c0b14; border: 1px solid var(--border); color: var(--text);
+    padding: 15px 18px; border-radius: var(--radius-md); font-size: 1.1rem; outline: none;
+  }
+  .ans-input:focus { border-color: var(--primary); }
+  .primary-btn {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    border: none; color: #fff; padding: 15px 24px; border-radius: var(--radius-md);
+    font-weight: 700; font-size: 1rem; cursor: pointer; box-shadow: 0 4px 16px var(--primary-glow);
+  }
+  .primary-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .feedback-banner {
+    margin-top: 18px;
+    padding: 16px;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    line-height: 1.45;
+    display: none;
+  }
+  .feedback-banner.ok { display: block; background: rgba(16, 185, 129, 0.15); border: 1px solid var(--success); color: #6ee7b7; }
+  .feedback-banner.err { display: block; background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger); color: #fca5a5; }
+
+  /* Books Library */
+  .books-list { display: flex; flex-direction: column; gap: 20px; }
+  .book-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .book-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; }
+  .book-title { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+  .book-author { font-size: 0.95rem; color: var(--text-muted); font-weight: 600; }
+  .book-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .ext-link {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff; text-decoration: none; padding: 11px 18px;
+    border-radius: var(--radius-sm); font-weight: 700; font-size: 0.92rem;
+    box-shadow: 0 4px 14px var(--primary-glow);
+  }
+  .secondary-btn {
+    background: #1d1a30; border: 1px solid var(--border); color: var(--text);
+    padding: 11px 18px; border-radius: var(--radius-sm); font-weight: 700; cursor: pointer; font-size: 0.92rem;
+  }
+  .secondary-btn:hover { border-color: var(--primary); }
+  .book-chapters {
+    display: none;
+    background: #0c0b14;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    line-height: 1.6;
+    font-size: 0.95rem;
+    color: #e2ddf7;
+  }
+  .book-chapters.open { display: block; }
+  .book-chapters h4 { color: var(--accent); margin: 12px 0 6px; }
+  .book-chapters h4:first-child { margin-top: 0; }
+
+  /* Floating XP Toast */
+  .xp-toast {
+    position: fixed; bottom: 24px; right: 24px;
+    padding: 12px 20px; border-radius: 999px; font-weight: 800;
+    z-index: 999; pointer-events: none; opacity: 0; transform: translateY(15px);
+    transition: all 0.25s ease;
+  }
+  .xp-toast.show { opacity: 1; transform: translateY(0); }
+  .xp-toast.plus { background: var(--success); color: #052e16; box-shadow: 0 8px 24px rgba(16,185,129,0.4); }
+  .xp-toast.minus { background: var(--danger); color: #fff; box-shadow: 0 8px 24px rgba(239,68,68,0.4); }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-badge">◈</div>
+    <span>MINDFORGE PRO</span>
+  </div>
+  <div class="xp-pill">
+    <span>⚡ Опыт:</span>
+    <span id="xp-display">0 XP</span>
+  </div>
+</header>
+
+<div class="nav-tabs">
+  <button class="tab-btn active" id="tab-train" onclick="switchTab('train')">🎯 Тренажёры (500 заданий)</button>
+  <button class="tab-btn" id="tab-books" onclick="switchTab('books')">📚 Библиотека и книги</button>
+</div>
+
+<main>
+  <!-- Modules List -->
+  <section id="view-modules">
+    <div class="modules-grid" id="modules-grid"></div>
+  </section>
+
+  <!-- Active Trainer -->
+  <section id="view-trainer" class="hidden">
+    <div class="trainer-view">
+      <div class="trainer-header">
+        <button class="back-btn" onclick="closeTrainer()">← Все модули</button>
+        <div class="q-counter" id="q-counter">Задание 1 / 50</div>
+      </div>
+      <h2 id="trainer-title" style="margin-bottom: 6px;">Модуль</h2>
+      <div class="progress-bar" style="margin-bottom: 18px;">
+        <div class="progress-fill" id="trainer-progress" style="width: 2%;"></div>
+      </div>
+
+      <div id="stimulus-container" class="stimulus-box hidden"></div>
+      <div id="question-text" class="question-text"></div>
+      <div id="answer-area"></div>
+      <div id="feedback-banner" class="feedback-banner"></div>
+      <div style="margin-top: 18px; display: flex; justify-content: flex-end;">
+        <button class="primary-btn hidden" id="next-btn" onclick="nextTask()">Следующее задание →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Books Section -->
+  <section id="view-books" class="hidden">
+    <div class="books-list">
+      <!-- Book 1 -->
+      <div class="book-card">
+        <div class="book-header">
+          <div>
+            <div class="book-title">Practical Mental Magic</div>
+            <div class="book-author">Теодор Аннеманн (Theodore Annemann)</div>
+          </div>
+          <div class="book-actions">
+            <a class="ext-link" href="https://archive.org/details/PracticalMentalMagic" target="_blank" rel="noopener noreferrer">📖 Читать книгу в открытом доступе</a>
+            <button class="secondary-btn" onclick="toggleChapters('ch-1')">📑 Подробный конспект глав</button>
+          </div>
+        </div>
+        <p style="color: var(--text-muted); line-height: 1.5;">Фундаментальный сборник из почти 200 эффектов ментализма, собранных из журнала <em>The Jinx</em>. Главный принцип Аннеманна: 90% успеха номера составляет драматургия и психологическая подача, а 10% — простейший, незаметный для зрителя технический приём.</p>
+        <div id="ch-1" class="book-chapters">
+          <h4>1. Работа с записками (Billets & Pellet Reading)</h4>
+          <p>Искусство незаметного подмены и считывания сложенных листков бумаги под предлогом их сжигания или перемешивания в шляпе. Ключевое правило: действие по считыванию всегда маскируется естественным движением (поправить очки, достать спички, передать карандаш).</p>
+          <h4>2. Книжные тесты (Book Tests)</h4>
+          <p>Методы демонстрации чтения мыслей через выбор случайного слова на странице книги без сложной электроники: использование форсированных страниц, двойных закладок и принципа «один шаг впереди».</p>
+          <h4>3. Телепатия вдвоём и коды</h4>
+          <p>Построение бессловесных и речевых кодов между исполнителем и ассистентом, где паузы, интонации и положение предметов на столе передают точную информацию о загаданном объекте.</p>
+          <h4>4. Психологические форсирования и предсказания</h4>
+          <p>Создание иллюзии абсолютно свободного выбора при помощи эквивокации (двусмысленных вопросов) и открытых предсказаний в запечатанных конвертах.</p>
+        </div>
+      </div>
+
+      <!-- Book 2 -->
+      <div class="book-card">
+        <div class="book-header">
+          <div>
+            <div class="book-title">13 Steps to Mentalism</div>
+            <div class="book-author">Тони Коринда (Tony Corinda)</div>
+          </div>
+          <div class="book-actions">
+            <a class="ext-link" href="https://archive.org/details/swamigimmickthir00cori" target="_blank" rel="noopener noreferrer">📖 Читать книгу в открытом доступе</a>
+            <button class="secondary-btn" onclick="toggleChapters('ch-2')">📑 Подробный конспект 13 ступеней</button>
+          </div>
+        </div>
+        <p style="color: var(--text-muted); line-height: 1.5;">Классическая энциклопедия и системный учебник сценического и салонного ментализма, разделённый на 13 последовательных дисциплин — от микротехники до построения полноценного шоу.</p>
+        <div id="ch-2" class="book-chapters">
+          <h4>Ступени 1–3: Свами-гиммик, Карандашное чтение и Мнемотехника</h4>
+          <p>Техника незаметной дописки предсказания после озвучивания выбора зрителя; считывание написанного по движению верхней части карандаша; системы быстрого запоминания таблиц, карт и чисел.</p>
+          <h4>Ступени 4–6: Предсказания, Слепое зрение и Биллет-работа</h4>
+          <p>Конструирование конвертов с двойным дном, работа с плотными повязками на глаза (использование естественного угла обзора вдоль переносицы) и классический «центр-тир» (разрыв записки с сохранением центральной части).</p>
+          <h4>Ступени 7–9: Книжные тесты, Двусторонний контакт и Медиумизм</h4>
+          <p>Идеомоторные реакции (чтение микронапряжения мышц руки зрителя при поиске спрятанного предмета — «контактное чтение мыслей») и классические спиритические эффекты.</p>
+          <h4>Ступени 10–13: Карточный ментализм, Холодное чтение, Реклама и Сценическая подача</h4>
+          <p>Использование эффекта Барнума в чтении характера, правила работы с микрофоном, управление темпом номера и защита от скептиков в зале.</p>
+        </div>
+      </div>
+
+      <!-- Book 3 -->
+      <div class="book-card">
+        <div class="book-header">
+          <div>
+            <div class="book-title">Fundamentals (The Artful Mentalism of Bob Cassidy)</div>
+            <div class="book-author">Боб Кэссиди (Bob Cassidy)</div>
+          </div>
+          <div class="book-actions">
+            <a class="ext-link" href="https://archive.org/search?query=Bob+Cassidy+Fundamentals" target="_blank" rel="noopener noreferrer">🔍 Найти книгу в открытых архивах</a>
+            <button class="secondary-btn" onclick="toggleChapters('ch-3')">📑 Подробный конспект принципов</button>
+          </div>
+        </div>
+        <p style="color: var(--text-muted); line-height: 1.5;">Современная философия правдоподобного ментализма. Кэссиди объясняет, как избавиться от «трюкачества» и заставить зрителей поверить в реальность психологического эксперимента.</p>
+        <div id="ch-3" class="book-chapters">
+          <h4>1. Логическая несогласованность (Logical Disconnect)</h4>
+          <p>Если вы утверждаете, что читаете мысли по микровыражениям лица, вы не должны просить зрителя записать слово на бумажке и убрать её в конверт — это сразу выдаёт наличие секретного способа подсмотреть запись.</p>
+          <h4>2. Правило четырёх или пяти эффектов</h4>
+          <p>В полноценном выступлении не должно быть двадцати мелких фокусов. Достаточно 4–5 разноплановых демонстраций (предсказание, чтение мыслей, телепатия, психометрия), каждая из которых усиливает предыдущую.</p>
+          <h4>3. Естественность реквизита и речи</h4>
+          <p>Отказ от блестящих коробочек и «магических» пассов. Использование обычных визиток, блокнотов и повседневного разговорного тона без театральной вычурности.</p>
+          <h4>4. Хронология и реконструкция памяти</h4>
+          <p>Умение так построить финальный монолог, чтобы зрители запомнили условия эксперимента более строгими, чем они были на самом деле.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="xp-toast" class="xp-toast"></div>
+
+<script>
+// State & Persistence
+const STORAGE_KEY = 'mindforge_pro_state_v1';
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
+  xp: 0,
+  progress: Array(10).fill(0) // 0..50 for each module
+};
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  document.getElementById('xp-display').textContent = state.xp + ' XP';
+}
+
+function showToast(text, isPlus) {
+  const el = document.getElementById('xp-toast');
+  el.textContent = text;
+  el.className = 'xp-toast show ' + (isPlus ? 'plus' : 'minus');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.classList.remove('show'); }, 1800);
+}
+
+function addXP(delta) {
+  state.xp = Math.max(0, state.xp + delta);
+  saveState();
+  showToast(delta > 0 ? `+${delta} XP` : `${delta} XP (штраф за ошибку)`, delta > 0);
+}
+
+// 10 Modules Definition (50 procedural + curated tasks per module = 500 tasks)
+const MODULES = [
+  { id: 0, icon: '👁️', title: 'Наблюдательность и профайлинг', desc: 'Анализ невербальных сигналов, микровыражений, привычек и социальных маркеров.' },
+  { id: 1, icon: '🗣️', title: 'Внушение и «холодное чтение»', desc: 'Построение точных формулировок, радужные уловки и калибровка реакций.' },
+  { id: 2, icon: '🃏', title: 'Иллюзионизм и память', desc: 'Запоминание порядка карт, стеков и мгновенное определение пропавшего элемента.' },
+  { id: 3, icon: '🔮', title: 'Эффект Барнума', desc: 'Распознавание универсальных утверждений, кажущихся персональными.' },
+  { id: 4, icon: '🎯', title: 'Форсирование', desc: 'Эквивокация, психологическое навязывание выбора и управление решением.' },
+  { id: 5, icon: '⚡', title: 'Незаметная фиксация', desc: 'Тренировка беглого взгляда (peek): считывание кода за доли секунды.' },
+  { id: 6, icon: '🧮', title: 'Мнемотехники и расчёты', desc: 'Быстрый устный счёт, квадраты чисел, проценты и календарные вычисления.' },
+  { id: 7, icon: '🔦', title: 'Управление вниманием', desc: 'Мисдирекшн, поиск целевого символа среди отвлекающего шума.' },
+  { id: 8, icon: '🧠', title: 'Память и счёт', desc: 'Удержание меняющейся суммы в рабочей памяти по шагам.' },
+  { id: 9, icon: '🔍', title: 'Наблюдательность', desc: 'Фиксация деталей сцены и мгновенное обнаружение подмены.' }
+];
+
+// Deterministic seeded generator so each of 50 tasks per module is unique and consistent
+function seededRand(seed) {
+  let x = Math.sin(seed + 1) * 10000;
+  return x - Math.floor(x);
+}
+
+function shuffleWithSeed(arr, seed) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(seededRand(seed + i * 17) * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+const PROFILING_BANK = [
+  { q: 'Собеседник при ответе на прямой вопрос резко скрещивает руки, отводит корпус назад и поджимает губы. Что это вероятнее всего означает?', opts: ['Оборонительная реакция и внутреннее несогласие', 'Полная расслабленность и доверие', 'Попытка вспомнить зрительный образ'], a: 0 },
+  { q: 'На левом запястье человека виден светлый след от ремешка, но самих часов нет, а манжета рубашки потёрта справа. Какой вывод наиболее логичен?', opts: ['Он правша, недавно снял часы (возможно, заложил или разрядились)', 'Он левша и никогда не носил часы', 'Он работает хирургом'], a: 0 },
+  { q: 'При упоминании конкретной даты у человека на доли секунды приподнимаются внутренние уголки бровей, а уголки губ опускаются. Какая это микроэмоция?', opts: ['Печаль / сожаление', 'Презрение', 'Гнев'], a: 0 },
+  { q: 'Человек носит дорогой пиджак, но его обувь сильно сношена и не почищена, а ногти обкусаны. На что указывает этот контраст?', opts: ['Стремление произвести статусное впечатление при высоком уровне тревожности', 'Профессиональную привычку спортсменов', 'Отсутствие зеркала дома'], a: 0 },
+  { q: 'Во время беседы человек активно кивает в такт вашим словам, но его стопы развёрнуты строго в сторону выхода из комнаты. Что это значит?', opts: ['Он вежливо слушает, но внутренне торопится уйти', 'Он полностью поглощён темой разговора', 'У него болит спина'], a: 0 },
+  { q: 'При ответе на вопрос о своём прошлом человек начинает слишком подробно описывать второстепенные детали погоды и одежды, избегая сути. Что это за маркер?', opts: ['Когнитивная перегрузка и попытка заполнить паузу выдуманными деталями', 'Признак фотографической памяти', 'Высокий уровень эмпатии'], a: 0 },
+  { q: 'Односторонняя ухмылка (поднят только один уголок губ) при оценке чужой идеи сигнализирует о:', opts: ['Презрении и чувстве превосходства', 'Искреннем удивлении', 'Скрытом страхе'], a: 0 },
+  { q: 'На подушечках указательного и среднего пальцев левой руки заметны плотные мозоли, а ногти на ней подстрижены короче, чем на правой. Вероятное хобби:', opts: ['Игра на струнных инструментах (гитара/скрипка)', 'Плавание в бассейне', 'Стрельба из лука'], a: 0 },
+  { q: 'Когда человек слышит неожиданное обвинение, его зрачки расширяются, а частота моргания резко возрастает. Это признак:', opts: ['Резкого выброса адреналина и стресса', 'Сонливости и скуки', 'Аллергической реакции'], a: 0 },
+  { q: 'Собеседник повторяет ваш вопрос дословно перед тем, как дать ответ. Зачем он это делает?', opts: ['Выигрывает время для обдумывания версии ответа', 'Проверяет ваш слух', 'Демонстрирует согласие'], a: 0 }
+];
+
+const COLD_READING_BANK = [
+  { q: 'Какая фраза является классической «радужной уловкой» (Rainbow Ruse), приписывающей человеку сразу два противоположных качества?', opts: ['«Вы обычно открыты и общительны, но порой вам жизненно необходимо закрыться от всех»', '«Вы родились в ноябре и любите кофе»', '«У вас трое детей и красная машина»'], a: 0 },
+  { q: 'Вы сказали зрителю: «Вижу нереализованный творческий проект из прошлого». Он нахмурился и покачал головой. Как правильно скорректировать чтение (пивот)?', opts: ['«Именно! Вы вовремя отказались от него ради более практичной цели, и это было верное решение»', '«Значит, вы просто забыли об этом»', '«Мои карты сегодня ошибаются»'], a: 0 },
+  { q: 'Какой тип вопроса в «холодном чтении» заставляет человека самого выдать нужную информацию, не замечая этого?', opts: ['Утверждение с вопросительной интонацией и паузой: «Здесь есть связь с медициной или помощью людям...»', 'Прямой закрытый вопрос: «Вы врач? Да или нет?»', 'Арифметическая загадка'], a: 0 },
+  { q: 'Почему менталисты используют «тонкое лесть-чтение» (Fine Flattery)?', opts: ['Люди охотно соглашаются с характеристиками, которые выставляют их умными, чуткими и недооценёнными', 'Чтобы быстрее закончить выступление', 'Чтобы запутать ассистента'], a: 0 },
+  { q: 'Зритель сказал: «Нет, у меня нет старшего брата». Как превратить промах в попадание?', opts: ['«Значит, эту роль старшего наставника или близкого друга сыграл человек не по крови, но по духу»', '«Извините, я перепутал вас с соседом»', '«Давайте перейдём к другому зрителю»'], a: 0 }
+];
+
+const BARNUM_BANK = [
+  { q: 'Какое утверждение обладает максимальным эффектом Барнума (подходит 95% людей, но воспринимается как личное)?', opts: ['«Вы склонны быть критичным к себе, хотя окружающие ценят вас выше, чем вы сами думаете»', '«Ваш рост ровно 182 см, и вы живёте на 4-м этаже»', '«Вы свободно владеете японским и финским языками»'], a: 0 },
+  { q: 'Почему эффект Барнума работает сильнее, когда текст подаётся как результат сложного анализа?', opts: ['Авторитет источника и вера в персонализацию отключают критический фильтр', 'Люди не умеют читать длинные тексты', 'Текст написан мелким шрифтом'], a: 0 },
+  { q: 'Выберите фразу с эффектом Барнума:', opts: ['«Иногда вы сомневаетесь, правильное ли решение приняли, даже если внешне выглядите уверенным»', '«В прошлый вторник вы покупали билет на поезд»', '«У вас аллергия на цитрусовые»'], a: 0 },
+  { q: 'Какой элемент усиливает иллюзию точности при использовании эффекта Барнума?', opts: ['Добавление лёгкой «негативной» черты («иногда вы бываете упрямы»), создающей эффект объективности', 'Использование только восторженных комплиментов', 'Быстрое чтение скороговоркой'], a: 0 },
+  { q: 'Какое утверждение НЕ является эффектом Барнума (оно проверяемо и конкретно)?', opts: ['«В вашем кармане сейчас лежит связка из трёх ключей»', '«У вас есть большой скрытый потенциал, который вы ещё не использовали»', '«Вы цените честность, но понимаете, что иногда дипломатия важнее»'], a: 0 }
+];
+
+const FORCING_BANK = [
+  { q: 'На столе лежат 3 предмета: ручка, монета и ключ. Вы просите зрителя назвать два. Он называет «ручка и монета». Вы говорите: «Отлично, убираем их, остаётся ключ!». Как называется этот метод?', opts: ['Эквивокация (Magician’s Choice)', 'Мнемонический стек', 'Идеомоторный контакт'], a: 0 },
+  { q: 'Если нужно психологически форсировать двузначное число от 10 до 50 с разными нечётными цифрами, какое число выбирают чаще всего?', opts: ['37', '14', '42'], a: 0 },
+  { q: 'Какое главное правило эквивокации (выбора фокусника)?', opts: ['Никогда не озвучивать заранее, остаётся ли выбранный зрителем предмет или убирается', 'Всегда заставлять зрителя брать левый предмет', 'Повторять выбор три раза подряд'], a: 0 },
+  { q: 'При быстром устном форсировании «назовите любой цвет и любой инструмент» большинство людей отвечает:', opts: ['Красный и молоток', 'Бирюзовый и штангенциркуль', 'Фиолетовый и пила'], a: 0 },
+  { q: 'Как повысить надёжность психологического форсирования карты или слова?', opts: ['Создать дефицит времени («назовите первое, что всплывёт в голове прямо сейчас»)', 'Дать зрителю 2 минуты на размышление', 'Попросить записать 5 вариантов'], a: 0 }
+];
+
+const ATTENTION_BANK = [
+  { q: 'Почему «большое движение перекрывает малое» (принцип мисдирекции)?', opts: ['Периферийное зрение и внимание мозга автоматически переключаются на крупный, быстрый жест', 'Зрители закрывают глаза при резких звуках', 'Малые предметы становятся невидимыми в тени'], a: 0 },
+  { q: 'В какой момент зрители меньше всего контролируют руки исполнителя?', opts: ['В момент сразу после кульминации (во время смеха или аплодисментов — «фаза расслабления»)', 'Перед началом номера', 'Когда исполнитель смотрит на свои руки'], a: 0 },
+  { q: 'Куда смотрит публика, если исполнитель сам пристально смотрит в глаза зрителю в первом ряду?', opts: ['В лицо исполнителю и на того зрителя, с которым идёт диалог', 'На левую руку исполнителя', 'В потолок'], a: 0 }
+];
+
+function generateTask(modId, index) {
+  const seed = modId * 1000 + index;
+
+  if (modId === 0) {
+    const item = PROFILING_BANK[index % PROFILING_BANK.length];
+    const variant = Math.floor(index / PROFILING_BANK.length) + 1;
+    const correctText = item.opts[item.a];
+    const shuffled = shuffleWithSeed(item.opts, seed);
+    return {
+      type: 'mcq',
+      question: `[Кейс #${index + 1}, ур. ${variant}] ${item.q}`,
+      options: shuffled,
+      answerIndex: shuffled.indexOf(correctText),
+      explanation: `Верный вывод: ${correctText}`
+    };
+  }
+
+  if (modId === 1) {
+    const item = COLD_READING_BANK[index % COLD_READING_BANK.length];
+    const correctText = item.opts[item.a];
+    const shuffled = shuffleWithSeed(item.opts, seed);
+    return {
+      type: 'mcq',
+      question: `[Сценарий #${index + 1}] ${item.q}`,
+      options: shuffled,
+      answerIndex: shuffled.indexOf(correctText),
+      explanation: `Принцип холодного чтения: ${correctText}`
+    };
+  }
+
+  if (modId === 2) {
+    // Cards & Memory: Show 5-7 cards, vanish one, identify missing
+    const suits = ['♠', '♥', '♦', '♣'];
+    const ranks = ['7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+    let deck = [];
+    for (let s of suits) for (let r of ranks) deck.push(r + s);
+    deck = shuffleWithSeed(deck, seed);
+    const count = Math.min(8, 5 + Math.floor(index / 15));
+    const shown = deck.slice(0, count);
+    const missingIdx = Math.floor(seededRand(seed + 5) * count);
+    const missingCard = shown[missingIdx];
+    const remaining = shown.filter((_, idx) => idx !== missingIdx);
+    const distractors = deck.slice(count, count + 3);
+    const options = shuffleWithSeed([missingCard, ...distractors], seed + 9);
+    return {
+      type: 'flash_mcq',
+      flashTime: Math.max(1200, 2600 - index * 25),
+      stimulus: shown.join('   '),
+      afterText: `Остались карты: ${remaining.join('   ')}`,
+      question: 'Какая карта исчезла из набора?',
+      options,
+      answerIndex: options.indexOf(missingCard),
+      explanation: `Исчезнувшая карта: ${missingCard}`
+    };
+  }
+
+  if (modId === 3) {
+    const item = BARNUM_BANK[index % BARNUM_BANK.length];
+    const correctText = item.opts[item.a];
+    const shuffled = shuffleWithSeed(item.opts, seed);
+    return {
+      type: 'mcq',
+      question: `[Анализ #${index + 1}] ${item.q}`,
+      options: shuffled,
+      answerIndex: shuffled.indexOf(correctText),
+      explanation: `Верный разбор: ${correctText}`
+    };
+  }
+
+  if (modId === 4) {
+    const item = FORCING_BANK[index % FORCING_BANK.length];
+    const correctText = item.opts[item.a];
+    const shuffled = shuffleWithSeed(item.opts, seed);
+    return {
+      type: 'mcq',
+      question: `[Приём #${index + 1}] ${item.q}`,
+      options: shuffled,
+      answerIndex: shuffled.indexOf(correctText),
+      explanation: `Техника форсирования: ${correctText}`
+    };
+  }
+
+  if (modId === 5) {
+    // Peek simulator: 4 to 7 alphanumeric characters shown for 350-650ms
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const len = 4 + Math.floor(index / 15);
+    let code = '';
+    for (let i = 0; i < len; i++) {
+      code += chars[Math.floor(seededRand(seed + i * 13) * chars.length)];
+    }
+    return {
+      type: 'peek_input',
+      flashTime: Math.max(320, 650 - index * 6),
+      stimulus: code,
+      question: 'Введите код, который мелькнул на экране (регистр не важен):',
+      answer: code,
+      explanation: `На карточке был код: ${code}`
+    };
+  }
+
+  if (modId === 6) {
+    // Mental Math & Mnemonics
+    const mode = index % 3;
+    let q = '', ans = 0;
+    if (mode === 0) {
+      const a = 14 + Math.floor(seededRand(seed) * 45);
+      const b = 12 + Math.floor(seededRand(seed + 1) * 35);
+      q = `Быстрый счёт: вычислите в уме ${a} × ${b}`;
+      ans = a * b;
+    } else if (mode === 1) {
+      const n = 15 + Math.floor(seededRand(seed + 2) * 75);
+      q = `Мнемоника квадратов: чему равен квадрат числа ${n} (${n}²)?`;
+      ans = n * n;
+    } else {
+      const base = 120 + Math.floor(seededRand(seed + 3) * 400);
+      const pct = [15, 25, 35, 45][index % 4];
+      q = `Процентный расчёт: найдите ${pct}% от числа ${base} (округлите до целого, если нужно)`;
+      ans = Math.round(base * pct / 100);
+    }
+    return {
+      type: 'number_input',
+      question: q,
+      answer: String(ans),
+      explanation: `Точный результат: ${ans}`
+    };
+  }
+
+  if (modId === 7) {
+    // Attention control: count target symbol in noisy grid or answer theory
+    if (index % 5 === 0) {
+      const item = ATTENTION_BANK[(index / 5) % ATTENTION_BANK.length];
+      const correctText = item.opts[item.a];
+      const shuffled = shuffleWithSeed(item.opts, seed);
+      return {
+        type: 'mcq',
+        question: item.q,
+        options: shuffled,
+        answerIndex: shuffled.indexOf(correctText),
+        explanation: correctText
+      };
+    }
+    const pool = ['◈', '◇', '◆', '❖', '✦', '✧'];
+    const target = pool[index % pool.length];
+    let grid = [];
+    let count = 0;
+    const total = 24 + Math.floor(index / 3);
+    for (let i = 0; i < total; i++) {
+      const sym = pool[Math.floor(seededRand(seed + i * 7) * pool.length)];
+      if (sym === target) count++;
+      grid.push(sym);
+    }
+    return {
+      type: 'number_input',
+      stimulus: grid.join(' '),
+      question: `Удерживая фокус, посчитайте, сколько раз встречается символ « ${target} »:`,
+      answer: String(count),
+      explanation: `Символ « ${target} » встречается ровно ${count} раз(а).`
+    };
+  }
+
+  if (modId === 8) {
+    // Working memory & running total
+    const start = 15 + Math.floor(seededRand(seed) * 35);
+    const steps = 3 + Math.floor(index / 15);
+    let cur = start;
+    let parts = [`Старт: ${start}`];
+    for (let i = 0; i < steps; i++) {
+      const val = 6 + Math.floor(seededRand(seed + i * 11) * 19);
+      const op = seededRand(seed + i * 23) > 0.4 ? '+' : '-';
+      if (op === '+') { cur += val; parts.push(`+${val}`); }
+      else { cur -= val; parts.push(`-${val}`); }
+    }
+    return {
+      type: 'flash_number',
+      flashTime: Math.max(1800, 3400 - index * 25),
+      stimulus: parts.join('  →  '),
+      question: 'Какое итоговое число получилось в конце цепочки?',
+      answer: String(cur),
+      explanation: `Цепочка: ${parts.join(' ')} = ${cur}`
+    };
+  }
+
+  // modId === 9: Observation detail substitution
+  const wordsA = ['КЛЮЧ', 'ЧАСЫ', 'МОНЕТА', 'ПИСЬМО', 'КОЛЬЦО', 'СВЕЧА', 'ЗЕРКАЛО', 'КНИГА', 'ПЕРО', 'КАРТА', 'БИЛЕТ', 'КОНВЕРТ'];
+  const list1 = shuffleWithSeed(wordsA, seed).slice(0, 6);
+  const swapIdx = Math.floor(seededRand(seed + 3) * list1.length);
+  const originalWord = list1[swapIdx];
+  const replacementWord = wordsA.find(w => !list1.includes(w));
+  const list2 = [...list1];
+  list2[swapIdx] = replacementWord;
+  const options = shuffleWithSeed(list2, seed + 19);
+  return {
+    type: 'flash_mcq',
+    flashTime: Math.max(1500, 2800 - index * 20),
+    stimulus: list1.join('  •  '),
+    afterText: `Новый список: ${list2.join('  •  ')}`,
+    question: 'Какое слово было подменено во втором списке?',
+    options,
+    answerIndex: options.indexOf(replacementWord),
+    explanation: `Слово «${originalWord}» было заменено на «${replacementWord}».`
+  };
+}
+
+// Render Modules
+function renderModules() {
+  const grid = document.getElementById('modules-grid');
+  grid.innerHTML = '';
+  MODULES.forEach((m) => {
+    const done = state.progress[m.id] || 0;
+    const pct = Math.round((done / 50) * 100);
+    const card = document.createElement('div');
+    card.className = 'module-card';
+    card.onclick = () => openTrainer(m.id);
+    card.innerHTML = `
+      <div class="mod-top">
+        <div class="mod-icon">${m.icon}</div>
+        <div style="flex:1;">
+          <div class="mod-title">${m.title}</div>
+        </div>
+      </div>
+      <div class="mod-desc">${m.desc}</div>
+      <div class="progress-wrap">
+        <div class="progress-info">
+          <span>Пройдено: ${done} / 50</span>
+          <span>${pct}%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:${pct}%"></div>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function switchTab(tab) {
+  document.getElementById('tab-train').classList.toggle('active', tab === 'train');
+  document.getElementById('tab-books').classList.toggle('active', tab === 'books');
+  document.getElementById('view-modules').classList.toggle('hidden', tab !== 'train');
+  document.getElementById('view-books').classList.toggle('hidden', tab !== 'books');
+  document.getElementById('view-trainer').classList.add('hidden');
+  if (tab === 'train') renderModules();
+}
+
+function toggleChapters(id) {
+  document.getElementById(id).classList.toggle('open');
+}
+
+// Trainer Logic
+let currentModId = 0;
+let currentTaskIdx = 0;
+let currentTask = null;
+let taskAnswered = false;
+
+function openTrainer(modId) {
+  currentModId = modId;
+  currentTaskIdx = Math.min(49, state.progress[modId] || 0);
+  document.getElementById('view-modules').classList.add('hidden');
+  document.getElementById('view-trainer').classList.remove('hidden');
+  document.getElementById('trainer-title').textContent = MODULES[modId].title;
+  loadTask();
+}
+
+function closeTrainer() {
+  clearTimeout(window._flashTimer);
+  document.getElementById('view-trainer').classList.add('hidden');
+  document.getElementById('view-modules').classList.remove('hidden');
+  renderModules();
+}
+
+function loadTask() {
+  clearTimeout(window._flashTimer);
+  taskAnswered = false;
+  currentTask = generateTask(currentModId, currentTaskIdx);
+
+  document.getElementById('q-counter').textContent = `Задание ${currentTaskIdx + 1} / 50`;
+  document.getElementById('trainer-progress').style.width = `${((currentTaskIdx + 1) / 50) * 100}%`;
+
+  const stim = document.getElementById('stimulus-container');
+  const qText = document.getElementById('question-text');
+  const ansArea = document.getElementById('answer-area');
+  const fb = document.getElementById('feedback-banner');
+  const nextBtn = document.getElementById('next-btn');
+
+  fb.className = 'feedback-banner';
+  fb.textContent = '';
+  nextBtn.classList.add('hidden');
+  ansArea.innerHTML = '';
+
+  if (currentTask.type === 'mcq') {
+    stim.classList.add('hidden');
+    qText.textContent = currentTask.question;
+    renderMCQOptions(ansArea);
+  } else if (currentTask.type === 'number_input') {
+    if (currentTask.stimulus) {
+      stim.classList.remove('hidden');
+      stim.innerHTML = `<div style="font-size:1.4rem; letter-spacing:4px; line-height:1.8;">${currentTask.stimulus}</div>`;
+    } else {
+      stim.classList.add('hidden');
+    }
+    qText.textContent = currentTask.question;
+    renderInputBox(ansArea, 'number');
+  } else if (currentTask.type === 'peek_input' || currentTask.type === 'flash_number' || currentTask.type === 'flash_mcq') {
+    stim.classList.remove('hidden');
+    stim.innerHTML = `<div class="flash-big">${currentTask.stimulus}</div><div style="font-size:0.82rem; color:var(--text-muted); margin-top:8px;">Запоминайте...</div>`;
+    qText.textContent = 'Сфокусируйте взгляд на карточке...';
+
+    window._flashTimer = setTimeout(() => {
+      if (currentTask.afterText) {
+        stim.innerHTML = `<div style="font-size:1.1rem; color:var(--accent);">${currentTask.afterText}</div>`;
+      } else {
+        stim.innerHTML = `<div style="color:var(--text-muted); font-size:0.95rem;">[Карточка скрыта] <button class="secondary-btn" style="margin-left:10px; padding:6px 12px;" onclick="replayFlash()">Повторить вспышку</button></div>`;
+      }
+      qText.textContent = currentTask.question;
+      if (currentTask.type === 'flash_mcq') renderMCQOptions(ansArea);
+      else renderInputBox(ansArea, currentTask.type === 'flash_number' ? 'number' : 'text');
+    }, currentTask.flashTime);
+  }
+}
+
+function replayFlash() {
+  if (taskAnswered) return;
+  loadTask();
+}
+
+function renderMCQOptions(container) {
+  const list = document.createElement('div');
+  list.className = 'options-list';
+  currentTask.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = opt;
+    btn.onclick = () => checkMCQ(idx, btn, list);
+    list.appendChild(btn);
+  });
+  container.appendChild(list);
+}
+
+function renderInputBox(container, inputType) {
+  const wrap = document.createElement('div');
+  wrap.className = 'input-group';
+  const inp = document.createElement('input');
+  inp.className = 'ans-input';
+  inp.type = inputType === 'number' ? 'text' : 'text';
+  inp.inputMode = inputType === 'number' ? 'numeric' : 'text';
+  inp.placeholder = 'Ваш ответ...';
+  inp.onkeydown = (e) => { if (e.key === 'Enter') checkTextInput(inp.value); };
+
+  const btn = document.createElement('button');
+  btn.className = 'primary-btn';
+  btn.textContent = 'Проверить';
+  btn.onclick = () => checkTextInput(inp.value);
+
+  wrap.appendChild(inp);
+  wrap.appendChild(btn);
+  container.appendChild(wrap);
+  setTimeout(() => inp.focus(), 50);
+}
+
+function checkMCQ(chosenIdx, btnEl, listEl) {
+  if (taskAnswered) return;
+  taskAnswered = true;
+  const buttons = listEl.querySelectorAll('.opt-btn');
+  buttons.forEach(b => b.disabled = true);
+
+  const isCorrect = chosenIdx === currentTask.answerIndex;
+  if (isCorrect) {
+    btnEl.classList.add('correct');
+    handleResult(true);
+  } else {
+    btnEl.classList.add('wrong');
+    buttons[currentTask.answerIndex].classList.add('correct');
+    handleResult(false);
+  }
+}
+
+function checkTextInput(rawVal) {
+  if (taskAnswered) return;
+  const val = rawVal.trim().toUpperCase();
+  if (!val) return;
+  taskAnswered = true;
+  const isCorrect = val === String(currentTask.answer).trim().toUpperCase();
+  handleResult(isCorrect);
+}
+
+function handleResult(isCorrect) {
+  const fb = document.getElementById('feedback-banner');
+  const nextBtn = document.getElementById('next-btn');
+
+  if (isCorrect) {
+    addXP(25);
+    fb.className = 'feedback-banner ok';
+    fb.textContent = '✓ Верно! +25 XP. ' + currentTask.explanation;
+    if (currentTaskIdx + 1 > (state.progress[currentModId] || 0)) {
+      state.progress[currentModId] = currentTaskIdx + 1;
+      saveState();
+    }
+  } else {
+    addXP(-15);
+    fb.className = 'feedback-banner err';
+    fb.textContent = '✕ Ошибка! Списано -15 XP. ' + currentTask.explanation;
+  }
+
+  nextBtn.classList.remove('hidden');
+  nextBtn.textContent = currentTaskIdx < 49 ? 'Следующее задание →' : 'Завершить модуль ✓';
+}
+
+function nextTask() {
+  if (currentTaskIdx < 49) {
+    currentTaskIdx++;
+    loadTask();
+  } else {
+    closeTrainer();
+  }
+}
+
+// Init
+saveState();
+renderModules();
+</script>
+</body>
+</html>
